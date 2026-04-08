@@ -1,0 +1,93 @@
+﻿@page "/course-edit"
+@using APIproject.Data
+@using System.Net.Http.Json
+@inject HttpClient Http
+@inject NavigationManager Nav
+
+<h3 class="text-warning mb-3">✏️ Edit Course</h3>
+
+@if (!string.IsNullOrEmpty(successMessage))
+{
+    <div class="alert alert-success shadow-sm">
+        @successMessage
+    </div>
+}
+
+@if (course == null)
+{
+    <p class="text-info">Loading course details...</p>
+}
+else
+{
+    <EditForm Model="course" OnValidSubmit="UpdateCourse">
+        <div class="card shadow p-4">
+            <div class="mb-3">
+                <label class="form-label">Course Name</label>
+                <InputText class="form-control"
+                           @bind-Value="course.CourseName" />
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Course Fees</label>
+                <InputNumber class="form-control"
+                             @bind-Value="course.CourseFees" />
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Course Duration</label>
+                <InputText class="form-control"
+                           @bind-Value="course.Duration" />
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Trainer Name</label>
+                <InputText class="form-control"
+                           @bind-Value="course.TrainerName" />
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Start Date</label>
+                <InputDate class="form-control"
+                           @bind-Value="course.StartDate" />
+            </div>
+
+            <button type="submit" class="btn btn-warning">
+                ✅ Update Course
+            </button>
+        </div>
+    </EditForm>
+}
+
+@code {
+    [SupplyParameterFromQuery]
+    public int id { get; set; }
+
+    private Course? course;
+    private string successMessage = "";
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (id > 0)
+        {
+            course = await Http.GetFromJsonAsync<Course>(
+                $"/api/courses/{id}");
+        }
+    }
+
+    private async Task UpdateCourse()
+    {
+        var response = await Http.PutAsJsonAsync(
+            $"/api/courses/{id}", course);
+
+        if (response.IsSuccessStatusCode)
+        {
+            successMessage = "✅ Course updated successfully! Redirecting to course list...";
+
+            StateHasChanged();
+
+            await Task.Delay(3000);
+
+            Nav.NavigateTo("/course-list", true);
+        }
+    }
+}

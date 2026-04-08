@@ -1,0 +1,46 @@
+﻿@page "/course-create"
+@using APIproject.Data
+@using System.Net.Http.Json
+@inject HttpClient Http
+@inject NavigationManager Nav
+
+<h3 class="text-success mb-3">➕ Add New Course</h3>
+
+<EditForm Model="course" OnValidSubmit="SaveCourse">
+    <div class="mb-3">
+        <label>Course Name</label>
+        <InputText class="form-control" @bind-Value="course.CourseName" />
+    </div>
+
+    <div class="mb-3">
+        <label>Course Fees</label>
+        <InputNumber class="form-control" @bind-Value="course.CourseFees" />
+    </div>
+
+    <div class="mb-3">
+        <label>Course Duration</label>
+        <InputText class="form-control" @bind-Value="course.Duration" />
+    </div>
+
+    <div class="mb-3">
+        <label>Trainer Name</label>
+        <InputText class="form-control" @bind-Value="course.TrainerName" />
+    </div>
+
+    <div class="mb-3">
+        <label>Start Date</label>
+        <InputDate class="form-control" @bind-Value="course.StartDate" />
+    </div>
+
+    <button class="btn btn-primary">Save</button>
+</EditForm>
+
+@code {
+    private Course course = new();
+
+    private async Task SaveCourse()
+    {
+        await Http.PostAsJsonAsync("/api/courses", course);
+        Nav.NavigateTo("/course-list");
+    }
+}
